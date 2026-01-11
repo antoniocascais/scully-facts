@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scully Facts - Fact Checker</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=IBM+Plex+Mono:wght@400;500;600&family=Playfair+Display:wght@700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #0d0d12;
+            --bg-card: #f4ede4;
+            --bg-card-dark: #e8dfd3;
+            --ink: #1a1a1a;
+            --ink-light: #4a4a4a;
+            --red-stamp: #b22234;
+            --red-stamp-light: #d4343f;
+            --green-stamp: #2e7d32;
+            --yellow-stamp: #c9a227;
+            --blue-accent: #1e3a5f;
+            --shadow: rgba(0, 0, 0, 0.4);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'IBM Plex Mono', monospace;
+            background: var(--bg-dark);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 2rem 1rem;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Subtle grid background */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px);
+            background-size: 40px 40px;
+            pointer-events: none;
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            margin-bottom: 2rem;
+            animation: fadeDown 0.6s ease-out;
+        }
+
+        @keyframes fadeDown {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .header h1 {
+            font-family: 'Playfair Display', serif;
+            font-weight: 900;
+            font-size: clamp(2.5rem, 8vw, 4rem);
+            color: var(--bg-card);
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            position: relative;
+            display: inline-block;
+        }
+
+        .header h1::after {
+            content: '';
+            position: absolute;
+            bottom: -8px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60%;
+            height: 3px;
+            background: var(--red-stamp);
+        }
+
+        .header .subtitle {
+            font-family: 'Special Elite', cursive;
+            color: rgba(244, 237, 228, 0.6);
+            font-size: 0.9rem;
+            margin-top: 1rem;
+            letter-spacing: 0.2em;
+        }
+
+        /* Main dossier card */
+        .dossier {
+            background: var(--bg-card);
+            width: 100%;
+            max-width: 700px;
+            padding: 2.5rem;
+            position: relative;
+            box-shadow:
+                0 25px 50px -12px var(--shadow),
+                0 0 0 1px rgba(0,0,0,0.1);
+            animation: slideUp 0.7s ease-out 0.2s both;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Paper texture overlay */
+        .dossier::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%' height='100%' filter='url(%23noise)'/%3E%3C/svg%3E");
+            opacity: 0.03;
+            pointer-events: none;
+        }
+
+        /* Corner fold effect */
+        .dossier::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--bg-dark) 50%, var(--bg-card-dark) 50%);
+        }
+
+        /* Classified stamp decoration */
+        .classified-stamp {
+            position: absolute;
+            top: 20px;
+            right: 60px;
+            font-family: 'Special Elite', cursive;
+            font-size: 0.7rem;
+            color: var(--red-stamp);
+            border: 2px solid var(--red-stamp);
+            padding: 0.2rem 0.5rem;
+            transform: rotate(12deg);
+            opacity: 0.7;
+            letter-spacing: 0.1em;
+        }
+
+        /* Form section */
+        .input-section {
+            margin-bottom: 2rem;
+        }
+
+        .input-section label {
+            display: block;
+            font-family: 'Special Elite', cursive;
+            font-size: 0.85rem;
+            color: var(--ink-light);
+            margin-bottom: 0.75rem;
+            letter-spacing: 0.05em;
+        }
+
+        .input-section textarea {
+            width: 100%;
+            min-height: 150px;
+            padding: 1rem;
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.95rem;
+            line-height: 1.6;
+            color: var(--ink);
+            background: rgba(255, 255, 255, 0.5);
+            border: 1px solid rgba(0, 0, 0, 0.15);
+            border-bottom: 3px solid var(--ink);
+            resize: vertical;
+            transition: all 0.3s ease;
+        }
+
+        .input-section textarea:focus {
+            outline: none;
+            background: rgba(255, 255, 255, 0.8);
+            border-color: var(--blue-accent);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .input-section textarea::placeholder {
+            color: var(--ink-light);
+            opacity: 0.6;
+        }
+
+        /* Submit button */
+        .submit-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.75rem;
+            width: 100%;
+            padding: 1rem 2rem;
+            font-family: 'Special Elite', cursive;
+            font-size: 1.1rem;
+            letter-spacing: 0.1em;
+            color: var(--bg-card);
+            background: var(--ink);
+            border: none;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .submit-btn::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: var(--red-stamp);
+            transform: translateX(-100%);
+            transition: transform 0.4s ease;
+        }
+
+        .submit-btn:hover::before {
+            transform: translateX(0);
+        }
+
+        .submit-btn span {
+            position: relative;
+            z-index: 1;
+        }
+
+        .submit-btn:disabled {
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+
+        .submit-btn:disabled::before {
+            transform: translateX(0);
+            background: var(--ink-light);
+        }
+
+        /* Loading animation */
+        .loader {
+            display: none;
+            width: 20px;
+            height: 20px;
+            border: 2px solid transparent;
+            border-top-color: var(--bg-card);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            position: relative;
+            z-index: 1;
+        }
+
+        .submit-btn:disabled .loader {
+            display: block;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Results section */
+        .results {
+            display: none;
+            margin-top: 2rem;
+            padding-top: 2rem;
+            border-top: 2px dashed rgba(0, 0, 0, 0.2);
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        .results.visible {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        /* Verdict stamp */
+        .verdict-container {
+            display: flex;
+            align-items: flex-start;
+            gap: 1.5rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .verdict-stamp {
+            font-family: 'Special Elite', cursive;
+            font-size: 1.4rem;
+            padding: 0.5rem 1.5rem;
+            border: 4px solid currentColor;
+            transform: rotate(-3deg);
+            position: relative;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            box-shadow:
+                inset 0 0 0 2px currentColor,
+                3px 3px 0 rgba(0,0,0,0.1);
+        }
+
+        .verdict-stamp.true { color: var(--green-stamp); }
+        .verdict-stamp.false { color: var(--red-stamp); }
+        .verdict-stamp.partially { color: var(--yellow-stamp); }
+        .verdict-stamp.unverifiable { color: var(--ink-light); }
+
+        /* Confidence meter */
+        .confidence {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .confidence-label {
+            font-family: 'Special Elite', cursive;
+            font-size: 0.75rem;
+            color: var(--ink-light);
+            margin-bottom: 0.5rem;
+            letter-spacing: 0.1em;
+        }
+
+        .confidence-bar {
+            height: 24px;
+            background: rgba(0, 0, 0, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .confidence-fill {
+            height: 100%;
+            background: repeating-linear-gradient(
+                -45deg,
+                var(--blue-accent),
+                var(--blue-accent) 5px,
+                #2a4a6f 5px,
+                #2a4a6f 10px
+            );
+            transition: width 0.8s ease-out;
+            position: relative;
+        }
+
+        .confidence-value {
+            position: absolute;
+            right: 8px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-family: 'IBM Plex Mono', monospace;
+            font-weight: 600;
+            font-size: 0.85rem;
+            color: var(--ink);
+        }
+
+        /* Summary section */
+        .summary {
+            background: rgba(255, 255, 255, 0.4);
+            padding: 1.25rem;
+            margin-bottom: 1.5rem;
+            border-left: 4px solid var(--ink);
+        }
+
+        .summary-label {
+            font-family: 'Special Elite', cursive;
+            font-size: 0.75rem;
+            color: var(--ink-light);
+            margin-bottom: 0.5rem;
+            letter-spacing: 0.1em;
+        }
+
+        .summary-text {
+            font-size: 0.95rem;
+            line-height: 1.7;
+            color: var(--ink);
+        }
+
+        /* Sources section */
+        .sources {
+            margin-top: 1.5rem;
+        }
+
+        .sources-label {
+            font-family: 'Special Elite', cursive;
+            font-size: 0.75rem;
+            color: var(--ink-light);
+            margin-bottom: 0.75rem;
+            letter-spacing: 0.1em;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .sources-label::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: rgba(0, 0, 0, 0.15);
+        }
+
+        .sources-list {
+            list-style: none;
+        }
+
+        .sources-list li {
+            padding: 0.5rem 0;
+            border-bottom: 1px dotted rgba(0, 0, 0, 0.15);
+            display: flex;
+            align-items: baseline;
+            gap: 0.5rem;
+        }
+
+        .sources-list li::before {
+            content: '→';
+            color: var(--red-stamp);
+            font-weight: bold;
+        }
+
+        .sources-list a {
+            color: var(--blue-accent);
+            text-decoration: none;
+            font-size: 0.85rem;
+            word-break: break-all;
+            transition: color 0.2s ease;
+        }
+
+        .sources-list a:hover {
+            color: var(--red-stamp);
+            text-decoration: underline;
+        }
+
+        .no-sources {
+            font-style: italic;
+            color: var(--ink-light);
+            font-size: 0.85rem;
+        }
+
+        /* Export button */
+        .export-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            margin-top: 1.5rem;
+            padding: 0.75rem 1.5rem;
+            font-family: 'Special Elite', cursive;
+            font-size: 0.9rem;
+            letter-spacing: 0.1em;
+            color: var(--ink);
+            background: transparent;
+            border: 2px solid var(--ink);
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .export-btn::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: var(--ink);
+            transform: translateY(100%);
+            transition: transform 0.3s ease;
+            z-index: 0;
+        }
+
+        .export-btn:hover::before {
+            transform: translateY(0);
+        }
+
+        .export-btn:hover {
+            color: var(--bg-card);
+        }
+
+        .export-btn span {
+            position: relative;
+            z-index: 1;
+        }
+
+        .export-btn.copied {
+            border-color: var(--green-stamp);
+            color: var(--green-stamp);
+        }
+
+        .export-btn.copied::before {
+            background: var(--green-stamp);
+            transform: translateY(0);
+        }
+
+        .export-btn.copied {
+            color: var(--bg-card);
+        }
+
+        /* Error state */
+        .error {
+            background: rgba(178, 34, 52, 0.1);
+            border: 1px solid var(--red-stamp);
+            padding: 1rem;
+            color: var(--red-stamp);
+            font-size: 0.9rem;
+            display: none;
+        }
+
+        .error.visible {
+            display: block;
+            animation: shake 0.4s ease-out;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        /* Footer */
+        .footer {
+            margin-top: 2rem;
+            text-align: center;
+            color: rgba(244, 237, 228, 0.4);
+            font-size: 0.75rem;
+            letter-spacing: 0.1em;
+            animation: fadeIn 1s ease-out 0.5s both;
+        }
+
+        /* Responsive */
+        @media (max-width: 600px) {
+            .dossier {
+                padding: 1.5rem;
+            }
+
+            .classified-stamp {
+                display: none;
+            }
+
+            .verdict-container {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .verdict-stamp {
+                text-align: center;
+                transform: rotate(-1deg);
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <h1>Scully Facts</h1>
+        <p class="subtitle">The truth is verifiable</p>
+    </header>
+
+    <main class="dossier">
+        <div class="classified-stamp">UNVERIFIED</div>
+
+        <div class="input-section">
+            <label for="claim-input">ENTER CLAIM FOR VERIFICATION:</label>
+            <textarea
+                id="claim-input"
+                placeholder="Paste the text or claim you want to fact-check..."
+            ></textarea>
+        </div>
+
+        <button class="submit-btn" id="check-btn">
+            <span>Investigate</span>
+            <div class="loader"></div>
+        </button>
+
+        <div class="error" id="error-msg"></div>
+
+        <section class="results" id="results">
+            <div class="verdict-container">
+                <div class="verdict-stamp" id="verdict">TRUE</div>
+                <div class="confidence">
+                    <div class="confidence-label">CONFIDENCE LEVEL</div>
+                    <div class="confidence-bar">
+                        <div class="confidence-fill" id="confidence-fill"></div>
+                        <span class="confidence-value" id="confidence-value">0%</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="summary">
+                <div class="summary-label">ANALYSIS SUMMARY</div>
+                <p class="summary-text" id="summary-text"></p>
+            </div>
+
+            <div class="sources">
+                <div class="sources-label">SOURCES CONSULTED</div>
+                <ul class="sources-list" id="sources-list"></ul>
+            </div>
+
+            <button class="export-btn" id="export-btn">
+                <span>Export as Markdown</span>
+            </button>
+        </section>
+    </main>
+
+    <footer class="footer">
+        Powered by Perplexity AI · Verify everything
+    </footer>
+
+    <script>
+        const claimInput = document.getElementById('claim-input');
+        const checkBtn = document.getElementById('check-btn');
+        const results = document.getElementById('results');
+        const errorMsg = document.getElementById('error-msg');
+        const verdict = document.getElementById('verdict');
+        const confidenceFill = document.getElementById('confidence-fill');
+        const confidenceValue = document.getElementById('confidence-value');
+        const summaryText = document.getElementById('summary-text');
+        const sourcesList = document.getElementById('sources-list');
+        const classifiedStamp = document.querySelector('.classified-stamp');
+        const exportBtn = document.getElementById('export-btn');
+
+        // Store current results for export
+        let currentResults = null;
+
+        checkBtn.addEventListener('click', async () => {
+            const text = claimInput.value.trim();
+
+            if (!text) {
+                showError('Please enter a claim to verify.');
+                return;
+            }
+
+            // Reset state
+            hideError();
+            results.classList.remove('visible');
+            checkBtn.disabled = true;
+            checkBtn.querySelector('span').textContent = 'Investigating...';
+
+            try {
+                const response = await fetch('/api/check', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ text }),
+                });
+
+                if (!response.ok) {
+                    const err = await response.json();
+                    throw new Error(err.detail || 'Failed to check facts');
+                }
+
+                const data = await response.json();
+                currentResults = { ...data, claim: text };
+                displayResults(data);
+            } catch (err) {
+                showError(err.message || 'Something went wrong. Please try again.');
+            } finally {
+                checkBtn.disabled = false;
+                checkBtn.querySelector('span').textContent = 'Investigate';
+            }
+        });
+
+        // Allow Ctrl+Enter to submit
+        claimInput.addEventListener('keydown', (e) => {
+            if (e.ctrlKey && e.key === 'Enter') {
+                checkBtn.click();
+            }
+        });
+
+        function displayResults(data) {
+            // Update verdict
+            const verdictText = data.verdict.toUpperCase();
+            verdict.textContent = verdictText;
+            verdict.className = 'verdict-stamp';
+
+            if (verdictText === 'TRUE') {
+                verdict.classList.add('true');
+            } else if (verdictText === 'FALSE') {
+                verdict.classList.add('false');
+            } else if (verdictText.includes('PARTIAL')) {
+                verdict.classList.add('partially');
+            } else {
+                verdict.classList.add('unverifiable');
+            }
+
+            // Update classified stamp
+            classifiedStamp.textContent = verdictText === 'TRUE' ? 'VERIFIED' :
+                                          verdictText === 'FALSE' ? 'DEBUNKED' :
+                                          'UNDER REVIEW';
+
+            // Update confidence
+            const confidence = Math.min(100, Math.max(0, data.confidence));
+            confidenceFill.style.width = confidence + '%';
+            confidenceValue.textContent = confidence + '%';
+
+            // Update summary
+            summaryText.textContent = data.summary;
+
+            // Update sources
+            sourcesList.innerHTML = '';
+            if (data.sources && data.sources.length > 0) {
+                data.sources.forEach(source => {
+                    const li = document.createElement('li');
+                    // Validate URL to prevent open redirect
+                    if (isValidUrl(source.url)) {
+                        const a = document.createElement('a');
+                        a.href = source.url;
+                        a.target = '_blank';
+                        a.rel = 'noopener noreferrer';
+                        a.textContent = source.title || source.url;
+                        li.appendChild(a);
+                    } else {
+                        const span = document.createElement('span');
+                        span.textContent = source.title || 'Invalid source URL';
+                        li.appendChild(span);
+                    }
+                    sourcesList.appendChild(li);
+                });
+            } else {
+                const li = document.createElement('li');
+                li.innerHTML = '<span class="no-sources">No specific sources cited</span>';
+                li.style.listStyle = 'none';
+                li.querySelector('span').style.marginLeft = '-0.5rem';
+                sourcesList.appendChild(li);
+            }
+
+            results.classList.add('visible');
+        }
+
+        function showError(message) {
+            errorMsg.textContent = message;
+            errorMsg.classList.add('visible');
+        }
+
+        function hideError() {
+            errorMsg.classList.remove('visible');
+        }
+
+        function isValidUrl(url) {
+            if (!url || typeof url !== 'string') return false;
+            try {
+                const parsed = new URL(url);
+                return parsed.protocol === 'http:' || parsed.protocol === 'https:';
+            } catch {
+                return false;
+            }
+        }
+
+        // Export functionality
+        exportBtn.addEventListener('click', async () => {
+            if (!currentResults) return;
+
+            const markdown = generateMarkdown(currentResults);
+
+            try {
+                await navigator.clipboard.writeText(markdown);
+                showCopiedFeedback();
+            } catch (err) {
+                // Fallback for older browsers
+                const textarea = document.createElement('textarea');
+                textarea.value = markdown;
+                document.body.appendChild(textarea);
+                textarea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textarea);
+                showCopiedFeedback();
+            }
+        });
+
+        function generateMarkdown(data) {
+            let md = `# Fact Check\n\n`;
+            md += `## Claim\n> ${data.claim}\n\n`;
+            md += `## Verdict: ${data.verdict.toUpperCase()} (Confidence: ${data.confidence}%)\n\n`;
+            md += `## Summary\n${data.summary}\n\n`;
+            md += `## Sources\n`;
+
+            if (data.sources && data.sources.length > 0) {
+                data.sources.forEach(source => {
+                    if (isValidUrl(source.url)) {
+                        md += `- [${source.title || source.url}](${source.url})\n`;
+                    } else {
+                        md += `- ${source.title || 'Invalid source'}\n`;
+                    }
+                });
+            } else {
+                md += `_No specific sources cited_\n`;
+            }
+
+            return md;
+        }
+
+        function showCopiedFeedback() {
+            exportBtn.classList.add('copied');
+            exportBtn.querySelector('span').textContent = 'Copied!';
+
+            setTimeout(() => {
+                exportBtn.classList.remove('copied');
+                exportBtn.querySelector('span').textContent = 'Export as Markdown';
+            }, 2000);
+        }
+    </script>
+</body>
+</html>
