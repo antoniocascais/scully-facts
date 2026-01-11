@@ -2,6 +2,8 @@
 
 Fact-checker web app powered by Perplexity AI's sonar-pro model. Paste any claim, get a verdict with sources.
 
+**Try it:** https://scully.acascais.com
+
 ## Features
 
 - Verdict: TRUE / FALSE / PARTIALLY TRUE / UNVERIFIABLE
